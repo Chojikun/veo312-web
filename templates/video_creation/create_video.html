@@ -1,0 +1,215 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Create Video - VEO 312{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2 class="card-title mb-0">
+                    <i class="bi bi-camera-video-fill me-2"></i>Create New Video
+                </h2>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="videoCreationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Project Title -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-tag-fill me-1"></i>Project Title
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               placeholder="Enter a title for your video project" 
+                               value="{{ request.POST.title|default:'' }}">
+                        <div class="form-text">Give your project a memorable name</div>
+                    </div>
+                    
+                    <!-- Project Description -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-file-text-fill me-1"></i>Description (Optional)
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Describe your video project...">{{ request.POST.description|default:'' }}</textarea>
+                        <div class="form-text">Provide additional context for your video</div>
+                    </div>
+                    
+                    <!-- AI Prompt -->
+                    <div class="mb-4">
+                        <label for="prompt_text" class="form-label">
+                            <i class="bi bi-chat-dots-fill me-1"></i>AI Prompt <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="prompt_text" name="prompt_text" rows="5" 
+                                  placeholder="Describe the video you want to create. Be specific about scenes, actions, characters, and style..." 
+                                  required>{{ request.POST.prompt_text|default:'' }}</textarea>
+                        <div class="form-text">
+                            <strong>Tips for better results:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Be specific about visual elements (colors, lighting, composition)</li>
+                                <li>Describe the mood and style (cinematic, documentary, animated, etc.)</li>
+                                <li>Include details about characters, settings, and actions</li>
+                                <li>Mention camera movements (close-up, wide shot, pan, etc.)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Reference Image -->
+                    <div class="mb-4">
+                        <label for="image" class="form-label">
+                            <i class="bi bi-image-fill me-1"></i>Reference Image (Optional)
+                        </label>
+                        <input type="file" class="form-control" id="image" name="image" 
+                               accept="image/*" onchange="previewImage(this)">
+                        <div class="form-text">
+                            Upload an image to guide the video generation. Supported formats: JPG, PNG, GIF
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div id="imagePreview" class="mt-3" style="display: none;">
+                            <img id="previewImg" src="" alt="Preview" class="img-thumbnail" style="max-width: 300px;">
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImage()">
+                                    <i class="bi bi-trash-fill me-1"></i>Remove Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Settings -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-gear-fill me-1"></i>Video Settings
+                        </label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="duration" class="form-label">Duration</label>
+                                <select class="form-select" id="duration" name="duration">
+                                    <option value="5">5 seconds</option>
+                                    <option value="10" selected>10 seconds</option>
+                                    <option value="15">15 seconds</option>
+                                    <option value="30">30 seconds</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="quality" class="form-label">Quality</label>
+                                <select class="form-select" id="quality" name="quality">
+                                    <option value="standard">Standard</option>
+                                    <option value="high" selected>High</option>
+                                    <option value="ultra">Ultra</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard:dashboard' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-play-circle-fill me-1"></i>Generate Video
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Help Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-question-circle-fill me-2"></i>Need Help?
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-lightbulb-fill me-1"></i>Prompt Examples</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Cinematic:</strong> "A dramatic sunset over mountains with slow camera pan"</li>
+                            <li><strong>Action:</strong> "A superhero flying through a futuristic city at night"</li>
+                            <li><strong>Nature:</strong> "Time-lapse of flowers blooming in a garden"</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-info-circle-fill me-1"></i>Processing Time</h6>
+                        <p class="mb-0">
+                            Video generation typically takes 2-5 minutes depending on complexity and duration. 
+                            You'll receive a notification when your video is ready.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+        };
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeImage() {
+    document.getElementById('image').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+}
+
+$(document).ready(function() {
+    // Form validation
+    $('#videoCreationForm').on('submit', function(e) {
+        const promptText = $('#prompt_text').val().trim();
+        
+        if (!promptText) {
+            e.preventDefault();
+            alert('Please enter a prompt for your video.');
+            $('#prompt_text').focus();
+            return false;
+        }
+        
+        if (promptText.length < 10) {
+            e.preventDefault();
+            alert('Please provide a more detailed prompt (at least 10 characters).');
+            $('#prompt_text').focus();
+            return false;
+        }
+        
+        // Disable submit button to prevent double submission
+        $('#submitBtn').prop('disabled', true).html('<i class="bi bi-hourglass-split me-1"></i>Generating...');
+    });
+    
+    // Character counter for prompt
+    $('#prompt_text').on('input', function() {
+        const length = $(this).val().length;
+        const minLength = 10;
+        
+        if (length < minLength) {
+            $(this).addClass('is-invalid');
+        } else {
+            $(this).removeClass('is-invalid');
+        }
+    });
+    
+    // Auto-resize textarea
+    $('#prompt_text').on('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+});
+</script>
+{% endblock %}
+
+
+

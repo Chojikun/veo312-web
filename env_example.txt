@@ -1,0 +1,32 @@
+# Django Settings
+SECRET_KEY=your-secret-key-here
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Database Settings
+POSTGRES_DB=veo312_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your-postgres-password
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+
+# MongoDB Settings
+MONGODB_HOST=localhost
+MONGODB_PORT=27017
+MONGODB_DB=veo312_mongo
+
+# Redis Settings
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+
+# Google Cloud Platform Settings
+GCP_PROJECT_ID=your-gcp-project-id
+GCP_BUCKET_NAME=your-gcp-bucket-name
+GOOGLE_APPLICATION_CREDENTIALS=path/to/your/service-account-key.json
+
+# VEO 3 API Settings
+VEO3_API_KEY=your-veo3-api-key
+VEO3_API_URL=https://api.veo3.com/v1
+
+
